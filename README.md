@@ -2,8 +2,8 @@
 
 A [Herdr](https://herdr.dev) mod that puts each project's own icon in the
 Spaces sidebar. It finds the favicon, app icon or logo in the space's folder
-and shows it where Herdr draws the colored letter. A space without an icon
-keeps its letter and color, as before.
+and shows it where Herdr draws the color dot or letter. A space without an icon
+keeps its color dot or letter, as before.
 
 ![Before and after: letters become project icons](preview.png)
 
@@ -18,8 +18,9 @@ keeps its letter and color, as before.
   last. Wide logos are skipped, because they can't be read at 18 px.
 - **Keeps it readable.** Each icon is drawn on a small white tile, the way a
   browser tab shows it, so dark favicons stay visible in dark themes.
-- **Falls back to the letter.** No icon, the home folder, or an icon that
-  can't be read: the space keeps Herdr's letter and color.
+- **Falls back to Herdr's mark.** No icon, the home folder, or an icon that
+  can't be read: the space keeps its color dot or letter (Settings › Look ›
+  Space marks).
 - **Stays current.** It looks again when a space moves to another folder,
   and every 10 minutes.
 - **Lets you choose.** Right-click a space and pick **Change icon…** to choose
@@ -27,10 +28,23 @@ keeps its letter and color, as before.
 - **Works on other machines.** For a space on another machine (`hc machine`),
   the icon is read there and copied to this computer.
 
-Everything else is Herdr's own Spaces sidebar, unchanged: worktrees nested
-under their repo, branch, ahead/behind, machines and drag to reorder. The
-right-click menu has Herdr's items (Rename, New/Open/Remove worktree, Close)
-plus **Change icon…**.
+Everything else is Herdr's own Spaces list, unchanged: the search field,
+worktrees nested under their repo, branch, ahead/behind, machines and drag to
+reorder. The right-click menu has Herdr's items (Rename, New/Open/Remove
+worktree, Color, Close) plus **Change icon…**. The rest of the sidebar (agents,
+the machine and settings row) stays Herdr's own.
+
+## Herdr versions
+
+| Space icons | Herdr | Built on |
+| --- | --- | --- |
+| [v2.x](https://github.com/sockiplastsmurfen/herdr-space-icons/releases) | 0.1.20 and later | the Spaces part of `sheet-side` |
+| [v1.0.0](https://github.com/sockiplastsmurfen/herdr-space-icons/releases/tag/v1.0.0) | 0.1.19 and older | the separate `spaces` mod |
+
+Herdr 0.1.20 replaced the sidebar's `spaces` mod with `sheet-side`. A layout
+that still points its Spaces block at an older Space icons stops showing icons
+once the layout is rebuilt from Herdr's `main`: install v2 and follow step 2
+below again.
 
 ## Install
 
@@ -51,32 +65,48 @@ Or do it by hand:
    ```
 
    In `~/.config/herdr-app/layouts/my-main.json`, find the block with
-   `"id": "spaces"` and change its `"mod": "spaces"` to `"mod": "spaces-icons"`.
+   `"id": "spaces"`. Its content is `{"mod": "sheet-side", "props": {"part":
+   "spaces"}}`. Change only the mod, so it reads:
+
+   ```json
+   "content": { "mod": "spaces-icons", "props": { "part": "spaces" } }
+   ```
+
+   If a script builds your layout from Herdr's `main` again after each update,
+   make it do this step too.
 3. Check it:
 
    ```sh
    herdr-app check ~/.config/herdr-app/mods/spaces-icons
    ```
 
-To go back, change the layout's mod back to `"spaces"` or switch layouts with
-`ctrl-shift-l`.
+To go back, change the block's mod back to `"sheet-side"` or switch layouts
+with `ctrl-shift-l`.
 
 ## Choose an icon yourself
 
-Right-click a space and pick **Change icon…**. The dialog shows:
+Right-click a space and pick **Change icon…**. The dialog shows a preview of
+the space's mark at the top, and:
 
 - **The icons found in the project**, as thumbnails (up to 12, wide logos
   included). Click one to use it.
 - **Automatic**: go back to the icon it finds by itself.
-- **Letter**: keep Herdr's letter and color.
+- **Letter**: keep Herdr's color dot or letter.
 - **Choose file…**: any image, in the macOS file dialog. Only for spaces on
   this computer.
 - **Background** (with an icon): the tile behind it. Choose no tile, white
-  (the default), dark, or one of Herdr's six avatar colors.
-- **Letter color** (with the letter): one of Herdr's six avatar colors. It is
-  saved in Herdr's own `space.colors`, so the space picker shows it too.
+  (the default), dark, one of Herdr's six avatar colors, or any color.
+- **Letter color** (without an icon): one of Herdr's six avatar colors, or any
+  color. It is
+  saved in Herdr's own `space.colors`, the same as the menu's **Color**, so
+  the dot or letter and the space picker show it too.
 
-Colors apply at once, so you can try them with the dialog open.
+The last swatch, with the rainbow, opens a color picker: hue, saturation and
+lightness sliders and a hex field (`#rrggbb`).
+
+Every choice shows in the sidebar at once, so you can click around and see
+it. **Save** (or Enter) keeps it. **Cancel** or Escape puts back what the
+space had when you opened the dialog.
 
 The choice is kept per space (Herdr's shared state `spaces-icons.choice`), so
 it survives renaming the space.
@@ -92,7 +122,7 @@ A choice made in the dialog wins over this file:
 }
 ```
 
-A path is relative to the project (or absolute). `false` keeps the letter.
+A path is relative to the project (or absolute). `false` keeps the dot or letter.
 Saving the file reloads the mod.
 
 ## Where it looks
@@ -144,12 +174,15 @@ Herdr's own sidebar:
 - Icons over 512 KB are skipped.
 - The space picker (`picker`) still shows letters. It can read `space.icons`
   if you clone it too.
-- This is a copy of Herdr's `spaces` mod (0.1.16) with icons added. Herdr's
-  updates to that mod won't reach it; `RECIPE.md` describes how to build it
-  again on a newer version.
+- This is a copy of the Spaces part of Herdr's `sheet-side` mod (Herdr
+  0.1.20) with icons added. Herdr's updates to that mod won't reach it;
+  `RECIPE.md` describes how to build it again on a newer version. Herdr 0.1.19
+  and older used a separate `spaces` mod: use
+  [v1.0.0](https://github.com/sockiplastsmurfen/herdr-space-icons/releases/tag/v1.0.0)
+  there.
 
 ## License
 
-Apache License 2.0. Based on the `spaces` mod from
+Apache License 2.0. Based on the `sheet-side` mod from
 [Herdr](https://github.com/herdrdev/herdr-app), also Apache-2.0; see
 [NOTICE](NOTICE).
